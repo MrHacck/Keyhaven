@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Save recovery codes{% endblock %}{% block content %}
+<h1>
+  Save your recovery codes<span class="accent">.</span>
+</h1>
+<p class="lead">Store these eight codes in a password manager or a safe offline place. Each works once if you lose your authenticator.</p>
+<ul class="codes">
+  {% for code in codes %}
+    <li>
+      <code>{{ code }}</code>
+    </li>
+  {% endfor %}
+</ul>
+<p class="fine">This is the only time these codes are shown.</p>
+<button type="button" class="secondary wide" data-download>Download codes</button>
+<a class="primary next"
+   href="{% url 'account' %}">I’ve saved my codes {% include "icon.html" with name="arrow" %}</a>
+{% endblock %}

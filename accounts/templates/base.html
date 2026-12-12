@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#faf9fc">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}Sign in{% endblock %} · Keyhaven</title>
+    <link rel="icon"
+          href="{% static 'keyhaven/favicon.svg' %}"
+          type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'keyhaven/app.css' %}">
+    <script defer src="{% static 'keyhaven/app.js' %}"></script>
+    {% if human.provider == "turnstile" %}
+      <script src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+              async
+              defer></script>
+    {% endif %}
+  </head>
+  <body>
+    {% include "icons.html" %}<a class="skip" href="#main">Skip to content</a>
+    {% block layout %}
+      <div class="shell">
+        <div class="entry">
+          <header class="brandbar">
+            {% include "brand.html" %}
+          </header>
+          <main id="main" class="form-area">
+            <div class="form-inner">
+              {% include "alerts.html" %}
+              {% block content %}{% endblock %}
+            </div>
+          </main>
+          <footer class="foot">
+            <button type="button" class="text-btn neutral" data-dialog="help">
+            {% include "icon.html" with name="help" %}Sign-in help</button>
+            <button type="button" class="text-btn neutral" data-dialog="privacy">Privacy</button>
+          </footer>
+        </div>
+        <aside class="art" aria-label="Sign-in methods">
+          <img class="art-img"
+               src="{% static 'keyhaven/lock.webp' %}"
+               alt=""
+               fetchpriority="high">
+          <div class="art-bottom">
+            <div class="method-tabs" aria-label="Learn about a sign-in method">
+              <button type="button" data-tip="passkey" aria-pressed="true">Passkeys</button>
+              <button type="button" data-tip="otp" aria-pressed="false">Authenticator</button>
+              <button type="button" data-tip="backup" aria-pressed="false">Recovery</button>
+            </div>
+            <div class="art-caption" aria-live="polite">
+              <h2 id="tip-title">Sign in with your device.</h2>
+              <p id="tip-body">Use your fingerprint, face, or screen lock with a passkey.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    {% endblock %}
+    <dialog id="help" aria-labelledby="help-title">
+      <button class="dialog-close" type="button" aria-label="Close help" data-close>
+        {% include "icon.html" with name="close" %}
+      </button>
+      <h2 id="help-title">Sign-in help</h2>
+      <p>Enter the user ID you chose when you registered. Then open your authenticator and enter its current six-digit code.</p>
+      <p>Lost your phone? Enter a saved recovery code at the code prompt. You can also sign in with a registered passkey.</p><a href="{% url 'recover' %}">Recover your account</a>
+    </dialog>
+    <dialog id="privacy" aria-labelledby="privacy-title">
+      <button class="dialog-close"
+              type="button"
+              aria-label="Close privacy"
+              data-close>{% include "icon.html" with name="close" %}</button>
+      <h2 id="privacy-title">Account privacy</h2>
+      <p>Keyhaven stores your user ID, verified email, password hash, enrolled sign-in methods and recent security activity. The session cookie connects this browser to your account.</p>
+      <p>{% if local_mode %}On this computer, verification emails are saved in the private application data folder.{% else %}Cloudflare Turnstile processes the human check. Verification emails go to your registered address.{% endif %}
+      </p>
+    </dialog>
+  </body>
+</html>

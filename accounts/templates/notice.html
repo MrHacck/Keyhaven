@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}{{ title }}
+{% endblock %}
+{% block content %}
+  <h1>
+    {{ title }}<span class="accent">.</span>
+  </h1>
+  <p class="lead">{{ description }}</p><a class="primary"
+                                          href="{{ destination }}">{{ button }} {% include "icon.html" with name="arrow" %}</a>
+{% endblock %}

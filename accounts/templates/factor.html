@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Verify your sign-in{% endblock %}{% block content %}
+<a class="back" href="{% url 'signin' %}">{% include "icon.html" with name="back" %}Back to sign in</a>
+<h1>
+  Verify your sign-in<span class="accent">.</span>
+</h1>
+<p class="lead">Open your authenticator for the current code.</p>
+<form method="post" class="stack">
+  {% csrf_token %}
+  {% include "factor_field.html" %}
+  <button class="primary" type="submit">Sign in {% include "icon.html" with name="arrow" %}</button>
+</form>
+{% endblock %}

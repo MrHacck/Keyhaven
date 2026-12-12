@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Recover your account{% endblock %}{% block content %}
+<a class="back" href="{% url 'signin' %}">{% include "icon.html" with name="back" %}Back to sign in</a>
+<h1>
+  Recover your account<span class="accent">.</span>
+</h1>
+<p class="lead">Enter your registered email. You’ll also need your authenticator or a saved recovery code.</p>
+<form method="post" class="stack">
+  {% csrf_token %}
+  <div class="field">
+    <label for="email">Recovery email</label>
+    <div class="input-wrap">
+      {% include "icon.html" with name="mail" %}
+      <input id="email"
+             name="email"
+             type="email"
+             maxlength="254"
+             autocomplete="email"
+             value="{{ email }}"
+             placeholder="you@example.com"
+             required>
+    </div>
+  </div>
+  {% include "human.html" %}
+  <button class="primary" type="submit">Send verification code {% include "icon.html" with name="arrow" %}
+  </button>
+</form>
+{% endblock %}

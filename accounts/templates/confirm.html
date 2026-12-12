@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Confirm your identity{% endblock %}{% block content %}
+<a class="back" href="{% url 'account' %}">{% include "icon.html" with name="back" %}Back to account</a>
+<h1>
+  Confirm your identity<span class="accent">.</span>
+</h1>
+<p class="lead">Verify again to change your account’s security settings.</p>
+{% if request.user.passkeys.exists %}
+  <button class="secondary wide" data-passkey="confirm">
+  {% include "icon.html" with name="fingerprint" %}Confirm with a passkey</button>
+  <p data-key-status class="status" role="status" hidden></p>
+  {% if not request.user.passkeys_only %}
+    <div class="divider">
+      <span>or use your password</span>
+    </div>
+  {% endif %}
+{% endif %}
+{% if not request.user.passkeys_only %}
+  <form method="post" class="stack">
+    {% csrf_token %}
+    <div class="field">
+      <label for="password">Password</label>
+      {% include "password.html" %}
+    </div>
+    {% include "factor_field.html" %}
+    <button class="primary" type="submit">Confirm identity {% include "icon.html" with name="arrow" %}
+    </button>
+  </form>
+{% endif %}
+{% endblock %}

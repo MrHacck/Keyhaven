@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>
+    Welcome back<span class="accent">.</span>
+  </h1>
+  <p class="lead">Sign in to your Keyhaven account.</p>
+  <button type="button" class="secondary wide" data-passkey="login">
+  {% include "icon.html" with name="fingerprint" %}Sign in with a passkey</button>
+  <p data-key-status class="status" role="status" hidden></p>
+  <div class="divider">
+    <span>or use your password</span>
+  </div>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    <div class="field">
+      <label for="username">User ID</label>
+      <div class="input-wrap">
+        {% include "icon.html" with name="user" %}
+        <input id="username"
+               name="username"
+               value="{{ username }}"
+               placeholder="Enter your user ID"
+               autocomplete="username"
+               autocapitalize="none"
+               spellcheck="false"
+               maxlength="32"
+               required>
+      </div>
+    </div>
+    <div class="field">
+      <div class="label-row">
+        <label for="password">Password</label><a href="{% url 'recover' %}">Forgot password?</a>
+      </div>
+      {% include "password.html" %}
+    </div>
+    {% include "human.html" %}
+    <button class="primary" type="submit">Continue {% include "icon.html" with name="arrow" %}</button>
+  </form>
+  <p class="switch">New to Keyhaven? <a href="{% url 'join' %}">Create an account</a>
+  </p>
+{% endblock %}

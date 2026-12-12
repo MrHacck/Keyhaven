@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}Connect an authenticator{% endblock %}{% block content %}
+<h1>{% if replacing %}Replace your authenticator{% else %}Connect your authenticator{% endif %}<span class="accent">.</span>
+</h1>
+<p class="lead">Scan the QR code in your authenticator app, then enter the six-digit code it shows.</p>
+<div class="setup-qr">
+  <img width="178"
+       height="178"
+       src="{{ qr }}"
+       alt="Authenticator setup QR code">
+</div>
+<details class="manual">
+  <summary>Enter a setup key manually</summary>
+  <p>Add a time-based account named <strong>Keyhaven</strong> using this key.</p>
+  <code>{{ secret }}</code>
+</details>
+{% if replacing %}
+  <p class="note">Confirming replaces your previous authenticator and recovery codes, and signs out your other devices.</p>{% endif %}
+<form method="post" class="stack">
+  {% csrf_token %}
+  <div class="field">
+    <label for="code">Authenticator code</label>
+    <input class="solo code-input"
+           id="code"
+           name="code"
+           inputmode="numeric"
+           pattern="[0-9]{6}"
+           maxlength="6"
+           autocomplete="one-time-code"
+           placeholder="000000"
+           required>
+  </div>
+  <button class="primary" type="submit">Connect authenticator {% include "icon.html" with name="arrow" %}
+  </button>
+</form>
+{% endblock %}

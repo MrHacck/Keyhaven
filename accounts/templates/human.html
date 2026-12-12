@@ -1,0 +1,28 @@
+{% if human.provider == "turnstile" %}
+  <div class="cf-turnstile"
+       data-sitekey="{{ human.site }}"
+       data-action="{{ human.action }}"
+       data-cdata="{{ human.binding }}"
+       data-theme="light"
+       data-size="flexible"></div>
+  <noscript>
+    <p>Enable JavaScript to complete the human check.</p>
+  </noscript>
+{% else %}
+  <div class="human">
+    <span class="human-icon">{% include "icon.html" with name="shield" %}</span>
+    <label for="human-answer">
+      <span>Human check</span>
+      <small>What is {{ human.question }}?</small>
+    </label>
+    <input type="hidden" name="human_token" value="{{ human.token }}">
+    <input id="human-answer"
+           name="human_answer"
+           inputmode="numeric"
+           pattern="[0-9]{1,2}"
+           maxlength="2"
+           autocomplete="off"
+           placeholder="Answer"
+           required>
+  </div>
+{% endif %}

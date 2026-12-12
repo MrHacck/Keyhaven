@@ -1,0 +1,5 @@
+{% for message in messages %}
+  <p class="message" role="status">{{ message }}</p>
+{% endfor %}
+{% if error %}
+  <p class="form-error" role="alert">{{ error }}</p>{% endif %}

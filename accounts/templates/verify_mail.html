@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Verify your email{% endblock %}{% block content %}
+<h1>
+  Check your email<span class="accent">.</span>
+</h1>
+<p class="lead">Open the message for <strong>{{ email }}</strong> and enter the eight-digit code if you received one. It expires in 10 minutes.</p>
+{% if local_mode %}
+  <p class="note">
+    <strong>Local mailbox</strong>On Windows, run <code>Open-Local-Mail.cmd</code> from the app folder. On macOS or Linux, open the newest file in <code>instance/mail</code> or your configured data directory.</p>{% endif %}
+  <form method="post" class="stack">
+    {% csrf_token %}
+    <div class="field">
+      <label for="code">Email code</label>
+      <input class="solo code-input"
+             id="code"
+             name="code"
+             type="text"
+             inputmode="numeric"
+             autocomplete="one-time-code"
+             pattern="[0-9]{8}"
+             maxlength="8"
+             placeholder="00000000"
+             required>
+    </div>
+    <button class="primary" type="submit">Verify email {% include "icon.html" with name="arrow" %}</button>
+  </form>
+  <p class="switch"><a href="{% url restart %}">Start a new request</a>
+  </p>
+{% endblock %}

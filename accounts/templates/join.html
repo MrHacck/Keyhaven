@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block title %}Create an account{% endblock %}{% block content %}
+<h1>
+  Create an account<span class="accent">.</span>
+</h1>
+<p class="lead">Choose a user ID and password. You’ll verify your email and connect an authenticator next.</p>
+<form method="post" class="stack">
+  {% csrf_token %}
+  <div class="field">
+    <label for="username">User ID</label>
+    <div class="input-wrap">
+      {% include "icon.html" with name="user" %}
+      <input id="username"
+             name="username"
+             value="{{ username }}"
+             autocomplete="username"
+             autocapitalize="none"
+             spellcheck="false"
+             placeholder="Choose a user ID"
+             minlength="3"
+             maxlength="32"
+             aria-describedby="id-help"
+             required>
+    </div>
+    <small id="id-help">3–32 letters, numbers, dots, dashes or underscores.</small>
+  </div>
+  <div class="field">
+    <label for="email">Recovery email</label>
+    <div class="input-wrap">
+      {% include "icon.html" with name="mail" %}
+      <input id="email"
+             name="email"
+             value="{{ email }}"
+             type="email"
+             maxlength="254"
+             autocomplete="email"
+             placeholder="you@example.com"
+             required>
+    </div>
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    {% include "password.html" with auto="new-password" hint="Create a passphrase" %}
+    <small>Use 15–128 characters. Spaces are welcome.</small>
+  </div>
+  {% include "human.html" %}
+  <button class="primary" type="submit">Verify email {% include "icon.html" with name="arrow" %}</button>
+</form>
+<p class="switch">Already have an account? <a href="{% url 'signin' %}">Sign in</a>
+</p>
+{% endblock %}

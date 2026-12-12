@@ -1,0 +1,164 @@
+{% extends "base.html" %}{% block title %}Account security{% endblock %}
+{% block layout %}
+  <div class="dash-shell">
+    <header class="dash-header">
+      {% include "brand.html" %}
+      <form action="{% url 'signout' %}" method="post">
+        {% csrf_token %}
+        <button class="text-btn">Sign out {% include "icon.html" with name="arrow" %}</button>
+      </form>
+    </header>
+    <main id="main" class="dashboard">
+      {% include "alerts.html" %}
+      <div class="dash-title">
+        <div>
+          <p class="account-id">@{{ request.user.username }}</p>
+          <h1>
+            Account security<span class="accent">.</span>
+          </h1>
+        </div>
+        <p class="verified">{% include "icon.html" with name="shield" %}{{ request.user.email }}</p>
+      </div>
+      {% if not recent %}
+        <p class="note">Changing sign-in methods requires a recent identity check. <a href="{% url 'confirm' %}">Confirm your identity</a>
+        </p>
+      {% endif %}
+      <div class="dash-grid">
+        <div>
+          <section class="panel">
+            <div class="panel-title">
+              <span class="tile-icon">{% include "icon.html" with name="fingerprint" %}</span>
+              <h2>Passkeys</h2>
+            </div>
+            <p>Use a device screen lock or a security key to sign in.</p>
+            {% if passkeys %}
+              <ul class="rows">
+                {% for key in passkeys %}
+                  <li>
+                    <div>
+                      <strong>{{ key.label }}</strong>
+                      <small>Added {{ key.created|date:'M j, Y' }}</small>
+                    </div>
+                    {% if not request.user.passkeys_only or passkeys|length > 2 %}
+                      <form action="{% url 'remove-key' key.pk %}"
+                            method="post"
+                            data-confirm="Remove this passkey from your account?">
+                        {% csrf_token %}
+                        <button class="text-btn">Remove</button>
+                      </form>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            <label class="key-label" for="key-label">Passkey name</label>
+            <div class="add-key">
+              <input id="key-label"
+                     class="solo"
+                     maxlength="60"
+                     placeholder="e.g. My laptop">
+              <button class="compact primary" type="button" data-passkey="add">Add passkey</button>
+            </div>
+            <div class="policy">
+              <h3>Passkey-only sign-in</h3>
+              {% if request.user.passkeys_only %}
+                <p>Enabled. Use either registered passkey to sign in. Enabling passwords again requires a passkey.</p>
+                <button type="button" class="text-btn" data-passkey="disable">Enable password sign-in</button>
+              {% else %}
+                <p>Register a backup passkey on another device to turn off password and recovery-code sign-in.</p>{% if passkeys|length >= 2 %}
+                <p>Keep access to both passkeys. Losing them both means losing access to this account.</p>
+                <button type="button"
+                        class="text-btn"
+                        data-passkey="enable">Require passkeys</button>{% endif %}
+{% endif %}
+</div>
+<p data-key-status class="status" role="status" hidden></p>
+</section>
+<section class="panel">
+  <div class="panel-title">
+    <span class="tile-icon">{% include "icon.html" with name="shield" %}</span>
+    <h2>Sign-in &amp; recovery</h2>
+  </div>
+  <ul class="rows">
+    <li>
+      <div>
+        <strong>Authenticator app</strong>
+        <small>Six-digit, time-based codes</small>
+      </div>
+      <form method="post" action="{% url 'begin-replace' %}">
+        {% csrf_token %}
+        <button class="text-btn">Replace app</button>
+      </form>
+    </li>
+    <li>
+      <div>
+        <strong>Recovery codes</strong>
+        <small>{{ remaining }} unused code{{ remaining|pluralize }}</small>
+      </div>
+      <form method="post"
+            action="{% url 'new-codes' %}"
+            data-confirm="Replace all previous recovery codes? Save the new set when it appears.">
+        {% csrf_token %}
+        <button class="text-btn">Get new codes</button>
+      </form>
+    </li>
+    <li>
+      <div>
+        <strong>Password</strong>
+        <small>{% if request.user.passkeys_only %}Turn on password sign-in to reset it.{% else %}Verified by email and a second factor{% endif %}
+        </small>
+      </div>{% if not request.user.passkeys_only %}<a href="{% url 'recover' %}">Reset password</a>{% endif %}
+    </li>
+  </ul>
+</section>
+</div>
+<div>
+  <section class="panel">
+    <div class="panel-title">
+      <span class="tile-icon">{% include "icon.html" with name="device" %}</span>
+      <h2>Active sessions</h2>
+    </div>
+    <ul class="rows">
+      {% for item in devices %}
+        <li>
+          <div>
+            <strong>{{ item.device }}</strong>
+            <small>{{ item.method }} · <time datetime="{{ item.seen|date:'c' }}">{{ item.seen|date:'M j, H:i' }} UTC</time>
+            </small>
+          </div>{% if item.key == current %}<span class="subtle-tag">This device</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% if devices|length > 1 %}
+      <form method="post"
+            action="{% url 'end-others' %}"
+            data-confirm="Sign out all other sessions?">
+        {% csrf_token %}
+        <button class="text-btn">Sign out other sessions</button>
+      </form>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <div class="panel-title">
+      <span class="tile-icon">{% include "icon.html" with name="clock" %}</span>
+      <h2>Recent activity</h2>
+    </div>
+    <ul class="activity">
+      {% for event in events %}
+        <li>
+          <strong>{{ event.title }}</strong>
+          <small>{{ event.device }} · <time datetime="{{ event.created|date:'c' }}">{{ event.created|date:'M j, H:i' }} UTC</time>
+          </small>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+</div>
+</main>
+<footer class="dash-foot">
+  <button class="text-btn neutral" data-dialog="help">Sign-in help</button>
+  <button class="text-btn neutral" data-dialog="privacy">Privacy</button>
+</footer>
+</div>
+{% endblock %}
